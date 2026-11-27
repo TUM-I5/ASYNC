@@ -286,7 +286,8 @@ private:
 			if (async->m_initBuffer >= 0) {
 				// Touch the memory on this thread
 				unsigned int id = async->m_initBuffer;
-				memset(async->_buffer(id), 0, async->bufferSize(id));
+				if (async->bufferSize(id) > 0)
+					memset(async->_buffer(id), 0, async->bufferSize(id));
 				async->m_initBuffer = -1;
 
 				// Done

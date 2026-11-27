@@ -78,6 +78,8 @@ private:
 		const void* origin;
 		/** The buffer on the executor */
 		void* buffer;
+		/** Whether ASYNC allocates the memory of this buffer */
+		bool allocate;
 	};
 
 private:
@@ -221,6 +223,7 @@ protected:
 
 		BufInfo buffer;
 		buffer.origin = origin;
+		buffer.allocate = allocate;
 
 		if (size && allocate) {
 			if (m_alignment > 0) {
@@ -251,8 +254,17 @@ protected:
 		
 		async::ExecInfo::_resizeBuffer(id, size);
 		
-		if (size && m_buffer[id].buffer) {
-			if (m_alignment > 0) {
+		if (size && m_buffer[id].allocate) {
+			if (m_buffer[id].buffer == 0L) {
+				// the buffer has been empty so far
+				if (m_alignment > 0) {
+					int ret = posix_memalign(&m_buffer[id].buffer, m_alignment, allocSize(size));
+					if (ret)
+						logError() << "Could not allocate buffer" << ret;
+				} else {
+					m_buffer[id].buffer = malloc(size);
+				}
+			} else if (m_alignment > 0) {
 				const size_t allocBufferSize = allocSize(size);
 				free(m_buffer[id].buffer);
 				int ret = posix_memalign(&m_buffer[id].buffer, m_alignment, allocBufferSize);
