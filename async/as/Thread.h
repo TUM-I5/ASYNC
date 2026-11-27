@@ -165,7 +165,7 @@ public:
 	{
 		assert(id < (Base<Executor, InitParameter, Parameter>::numBuffers()));
 
-		if (m_buffer[id].init)
+		if (m_buffer[id].init || size == 0)
 			return;
 
 		assert((Base<Executor, InitParameter, Parameter>::_buffer(id)));
