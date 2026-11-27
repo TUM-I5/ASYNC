@@ -118,12 +118,16 @@ private:
 	/** Shutdown the thread */
 	bool m_shutdown;
 
+	/** Whether the thread runs, i.e. the executor has been set */
+	bool m_started;
+
 protected:
 	ThreadBase()
 		: m_asyncThread(pthread_self()),
 		  m_initBuffer(-1),
 		  m_phase(EXEC_PHASE),
-		  m_shutdown(false)
+		  m_shutdown(false),
+		  m_started(false)
 	{
 #ifndef __APPLE__
                 pthread_spin_init(&m_writerLock, PTHREAD_PROCESS_PRIVATE);
@@ -168,6 +172,7 @@ public:
 
 		if (pthread_create(&m_asyncThread, 0L, asyncThread, this) != 0)
 			logError() << "ASYNC: Failed to start asynchronous thread";
+		m_started = true;
 	}
 
 	void getAffinity(CpuMask& cpuMask)
@@ -177,7 +182,8 @@ public:
 
 	void setAffinity(const CpuMask& cpuMask)
 	{
-                cpuMask.setaffinity_np(m_asyncThread);
+                if (m_started)
+                        cpuMask.setaffinity_np(m_asyncThread);
 	}
 
 	bool isAffinityNecessary() {
@@ -252,6 +258,10 @@ public:
 	void finalize()
 	{
 		if (!Base<Executor, InitParameter, Parameter>::_finalize())
+			return;
+
+		// a module that was never set up has no thread to stop
+		if (!m_started)
 			return;
 
 		// Shutdown the thread
