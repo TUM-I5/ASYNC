@@ -77,7 +77,7 @@ private:
 	
 private:
 	Config()
-		: m_mode(str2mode(env.get<const char*>("MODE", "SYNC"))),
+		: m_mode(str2mode(env.getOptional<std::string>("MODE").value_or("SYNC"))),
 		m_pinCore(env.get<int>("PIN_CORE", -1)),
 		m_groupSize(m_mode == MPI ? env.get("GROUP_SIZE", 64) : 1),
 		m_asyncCopy(env.get<bool>("MPI_COPY", false)),
@@ -148,7 +148,7 @@ private:
 		return config;
 	}
 	
-	static Mode str2mode(const char* mode)
+	static Mode str2mode(const std::string& mode)
 	{
 		std::string strMode(mode);
 		utils::StringUtils::toUpper(strMode);
