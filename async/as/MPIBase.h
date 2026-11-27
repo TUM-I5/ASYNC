@@ -125,6 +125,21 @@ public:
 		finalize();
 	}
 
+	/**
+	 * Only an executor runs a thread of its own; on a rank that only computes,
+	 * pinning it would pin the calling thread instead
+	 */
+	bool isAffinityNecessary()
+	{
+		return m_scheduler != 0L && m_scheduler->isExecutor();
+	}
+
+	void setAffinityIfNecessary(const CpuMask &cpuSet)
+	{
+		if (isAffinityNecessary())
+			ThreadBase<Executor, InitParameter, Parameter>::setAffinityIfNecessary(cpuSet);
+	}
+
 	void setScheduler(MPIScheduler &scheduler)
 	{
 		m_scheduler = &scheduler;
