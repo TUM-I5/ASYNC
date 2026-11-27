@@ -183,7 +183,7 @@ public:
 	virtual void* managedBuffer(unsigned int id)
 	{
 		if (origin(id) == 0L) {
-			assert(_buffer(id));
+			assert(_buffer(id) || async::ExecInfo::bufferSize(id) == 0);
 			return _buffer(id);
 		}
 
