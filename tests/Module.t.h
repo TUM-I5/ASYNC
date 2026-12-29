@@ -29,6 +29,7 @@
  * library allocates a window none of the ranks asks any memory for (Microsoft
  * MPI does not), so ASYNC has to come without
  */
+// NOLINTNEXTLINE(misc-definitions-in-headers)
 extern "C" int MPI_Win_allocate_shared(
     MPI_Aint size, int dispUnit, MPI_Info info, MPI_Comm comm, void* baseptr, MPI_Win* win) {
   long long total = size;
