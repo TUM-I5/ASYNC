@@ -943,6 +943,12 @@ class MPIBase : public ThreadBase<Executor, InitParameter, Parameter>, private S
       request += offset + alignment;
     }
 
+    // The window has some memory also if no rank of the node has a part: MPI allows a window of no
+    // size at all, but Microsoft MPI fails to allocate it
+    if (nodeRank == 0) {
+      request = std::max(request, 1UL);
+    }
+
     SharedWindow window;
     void* start = nullptr;
     MPI_Win_allocate_shared(

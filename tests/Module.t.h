@@ -23,6 +23,22 @@
 #include "async/Module.h"
 #include "async/as/Pin.h"
 
+#ifdef USE_MPI
+/**
+ * In place of the function of the MPI library, which it calls: not every
+ * library allocates a window none of the ranks asks any memory for (Microsoft
+ * MPI does not), so ASYNC has to come without
+ */
+// NOLINTNEXTLINE(misc-definitions-in-headers)
+extern "C" int MPI_Win_allocate_shared(
+    MPI_Aint size, int dispUnit, MPI_Info info, MPI_Comm comm, void* baseptr, MPI_Win* win) {
+  long long total = size;
+  PMPI_Allreduce(MPI_IN_PLACE, &total, 1, MPI_LONG_LONG, MPI_SUM, comm);
+  TS_ASSERT_LESS_THAN(0, total);
+  return PMPI_Win_allocate_shared(size, dispUnit, info, comm, baseptr, win);
+}
+#endif // USE_MPI
+
 struct Param {
   int step{0};
 };
